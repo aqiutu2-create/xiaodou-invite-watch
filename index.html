@@ -94,7 +94,7 @@ async function loadData() {
     && /^(M-)?[A-Z0-9]{6}$/.test(code)
     && Number.isFinite(time)
     && now >= time
-    && now - time <= 15 * 60 * 1000;
+    && now - time <= 24 * 60 * 60 * 1000;
 });
 
     count.textContent = list.length;
