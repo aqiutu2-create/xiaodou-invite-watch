@@ -87,15 +87,15 @@ async function loadData() {
     const now = Date.now();
 
     const list = data.codes.filter(item => {
-      const code = String(item.code || "").trim();
-      const time = Date.parse(item.postedAtUtc);
+  const code = String(item.code || "").trim().toUpperCase();
+  const time = Date.parse(item.postedAtUtc);
 
-      return item.status === "maybe_available"
-        && /^[A-Z0-9]{6}$/i.test(code)
-        && Number.isFinite(time)
-        && now >= time
-        && now - time <= 15 * 60 * 1000;
-    });
+  return item.status === "maybe_available"
+    && /^(M-)?[A-Z0-9]{6}$/.test(code)
+    && Number.isFinite(time)
+    && now >= time
+    && now - time <= 15 * 60 * 1000;
+});
 
     count.textContent = list.length;
     records.replaceChildren();
