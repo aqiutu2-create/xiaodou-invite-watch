@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>小豆邀请码监控</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#f1f4f9;color:#172033;
+ font-family:-apple-system,BlinkMacSystemFont,sans-serif;
+}
+header{background:#101827;color:white;padding:25px 20px}
+header h1{font-size:23px;margin:0 0 8px}
+header p{font-size:13px;color:#aab6c8;margin:0}
+main{padding:18px;max-width:600px;margin:auto}
+.card{
+ background:white;border-radius:15px;padding:18px;
+ margin-bottom:15px;box-shadow:0 3px 15px #1720330a;
+}
+.label{color:#778399;font-size:13px}
+.value{font-size:25px;font-weight:700;margin-top:8px}
+.green{color:#16a36a}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button{
+ background:#2463eb;color:white;border:0;border-radius:10px;
+ padding:12px 18px;font-size:15px;
+}
+.item{padding:13px 0;border-bottom:1px solid #edf0f4}
+.item:last-child{border:0}
+.small{font-size:12px;color:#8993a5}
+footer{text-align:center;color:#8993a5;font-size:12px;padding:20px}
+</style>
+</head>
+<body>
+<header>
+<h1>小豆 · 邀请码监控</h1>
+<p>公开数据候选监控面板</p>
+</header>
+<main>
+<div class="grid">
+<div class="card">
+<div class="label">网页状态</div>
+<div class="value green" id="status">运行中</div>
+</div>
+<div class="card">
+<div class="label">候选数量</div>
+<div class="value" id="count">0</div>
+</div>
+</div>
+<div class="card">
+<div class="label">数据更新时间</div>
+<p id="updated">正在初始化...</p>
+<button onclick="loadData()">立即刷新</button>
+</div>
+<div class="card">
+<strong>候选记录</strong>
+<div id="records">
+<p class="small">正在读取公开数据...</p>
+</div>
+</div>
+<footer>
+小豆邀请码监控 · 数据仅供参考，不保证邀请码有效
+</footer>
+</main>
+<script>
+const DATA_URL="";
+async function loadData(){
+ const status=document.getElementById("status");
+ const records=document.getElementById("records");
+ try{
+  if(!DATA_URL) throw new Error("尚未配置数据源");
+  const response=await fetch(DATA_URL,{cache:"no-store"});
+  if(!response.ok) throw new Error("数据请求失败");
+  const data=await response.json();
+  const list=Array.isArray(data)?data:(data.candidates||data.results||[]);
+  document.getElementById("count").textContent=list.length;
+  records.innerHTML="";
+  if(!list.length){
+   records.textContent="暂时没有候选记录";
+  }else{
+   list.forEach(item=>{
+    const div=document.createElement("div");
+    div.className="item";
+    const code=String(item.code||item.invite_code||item.inviteCode||"未知");
+    div.textContent=code;
+    records.appendChild(div);
+   });
+  }
+  status.textContent="已连接";
+ }catch(e){
+  status.textContent="待配置";
+  records.textContent="尚未连接数据源："+e.message;
+ }
+ document.getElementById("updated").textContent=new Date().toLocaleString("zh-CN");
+}
+loadData();
+setInterval(loadData,60000);
+</script>
+</body>
+</html>
