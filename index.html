@@ -65,38 +65,81 @@ footer{text-align:center;color:#8993a5;font-size:12px;padding:20px}
 </footer>
 </main>
 <script>
-const DATA_URL="";
-async function loadData(){
- const status=document.getElementById("status");
- const records=document.getElementById("records");
- try{
-  if(!DATA_URL) throw new Error("尚未配置数据源");
-  const response=await fetch(DATA_URL,{cache:"no-store"});
-  if(!response.ok) throw new Error("数据请求失败");
-  const data=await response.json();
-  const list=Array.isArray(data)?data:(data.candidates||data.results||[]);
-  document.getElementById("count").textContent=list.length;
-  records.innerHTML="";
-  if(!list.length){
-   records.textContent="暂时没有候选记录";
-  }else{
-   list.forEach(item=>{
-    const div=document.createElement("div");
-    div.className="item";
-    const code=String(item.code||item.invite_code||item.inviteCode||"未知");
-    div.textContent=code;
-    records.appendChild(div);
-   });
+const DATA_URL = "https://good1uck.github.io/xiaodou-codes/codes.json";
+
+async function loadData() {
+  const status = document.getElementById("status");
+  const records = document.getElementById("records");
+  const count = document.getElementById("count");
+  const updated = document.getElementById("updated");
+
+  status.textContent = "正在连接";
+
+  try {
+    const response = await fetch(DATA_URL, { cache: "no-store" });
+    if (!response.ok) throw new Error("数据请求失败");
+
+    const data = await response.json();
+    if (!Array.isArray(data.codes)) {
+      throw new Error("数据格式不正确");
+    }
+
+    const now = Date.now();
+
+    const list = data.codes.filter(item => {
+      const code = String(item.code || "").trim();
+      const time = Date.parse(item.postedAtUtc);
+
+      return item.status === "maybe_available"
+        && /^[A-Z0-9]{6}$/i.test(code)
+        && Number.isFinite(time)
+        && now >= time
+        && now - time <= 15 * 60 * 1000;
+    });
+
+    count.textContent = list.length;
+    records.replaceChildren();
+
+    if (list.length === 0) {
+      records.textContent = "最近15分钟暂无符合条件的候选";
+    }
+
+    list.forEach(item => {
+      const div = document.createElement("div");
+      div.className = "item";
+
+      const code = document.createElement("strong");
+      code.textContent = item.code;
+
+      const time = document.createElement("div");
+      time.className = "small";
+      time.textContent = item.postedAt || "";
+
+      div.append(code, time);
+
+      if (item.postUrl) {
+        const link = document.createElement("a");
+        link.href = item.postUrl;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = "查看来源";
+        div.appendChild(link);
+      }
+
+      records.appendChild(div);
+    });
+
+    status.textContent = "已连接";
+    updated.textContent = "上游更新时间：" + (data.lastUpdated || "未知");
+
+  } catch (error) {
+    status.textContent = "连接失败";
+    records.textContent = "读取失败：" + error.message;
   }
-  status.textContent="已连接";
- }catch(e){
-  status.textContent="待配置";
-  records.textContent="尚未连接数据源："+e.message;
- }
- document.getElementById("updated").textContent=new Date().toLocaleString("zh-CN");
 }
+
 loadData();
-setInterval(loadData,60000);
+setInterval(loadData, 60000);
 </script>
 </body>
 </html>
